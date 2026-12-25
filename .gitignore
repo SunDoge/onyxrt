@@ -1,2 +1,3 @@
 /target
+/.anvix/
 Cargo.lock

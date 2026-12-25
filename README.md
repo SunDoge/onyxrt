@@ -197,16 +197,27 @@ ONYXRT_TEST_TENSORRT=1 ONYXRT_TEST_DYLIB=/path/libonnxruntime.so cargo test -p o
 
 ## Updating the C bindings
 
-Generated bindings are committed so downstream builds do not need Clang. The
-`usage-rs` based workspace task downloads the pinned ONNX Runtime header and
-regenerates bindings:
+Generated bindings are committed so downstream builds do not need Clang or
+Anvix. For development, install Anvix with `mise install github:SunDoge/anvix`.
+[BUILD.ts](BUILD.ts) pins the Microsoft CPU SDK archive and its SHA-256 for
+each supported target. Both the C headers and the test library come from this
+archive. Regenerate the bindings or check the committed copy with:
 
-```text
-cargo xtask download-header
+```sh
 cargo xtask bindgen
-cargo xtask download-header --check
 cargo xtask bindgen --check
 ```
+
+Anvix downloads the SDK on first use. To run the
+CPU tests with the pinned library on Linux:
+
+```sh
+export ONYXRT_TEST_DYLIB="$(anvix build --json :ort-dylib | jq -er 'select(.type == "artifact") | .path')"
+cargo test -p onyxrt --features dlpack,dlpack-ndarray --test cpu_identity -- --ignored
+```
+
+The SDK targets cover Linux x64/ARM64 (glibc), macOS ARM64 and Windows x64/ARM64
+(MSVC). After the first download, Anvix can reuse the SDK with `ANVIX_OFFLINE=1`.
 
 ## License
 

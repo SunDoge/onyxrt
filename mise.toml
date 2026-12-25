@@ -1,3 +1,3 @@
 [tools]
 cocogitto = "7"
-uv = "0.12"
+"github:SunDoge/anvix" = "0.5.0"
