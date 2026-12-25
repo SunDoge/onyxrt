@@ -23,7 +23,7 @@ jobs:
           toolchain: stable
           components: rustfmt, clippy
       - if: runner.os == 'Linux'
-        uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
           working_directory: onyxrt
           install_args: "github:SunDoge/anvix"
@@ -67,7 +67,7 @@ jobs:
       - uses: actions-rust-lang/setup-rust-toolchain@v2
         with:
           toolchain: stable
-      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5
         with:
           working_directory: onyxrt
           install_args: "github:SunDoge/anvix"
