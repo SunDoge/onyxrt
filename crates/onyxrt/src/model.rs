@@ -146,24 +146,6 @@ impl From<sys::ONNXTensorElementDataType> for ElementType {
     }
 }
 
-#[cfg(test)]
-mod element_type_tests {
-    use super::ElementType;
-    use onyxrt_sys::ONNXTensorElementDataType as Native;
-
-    #[test]
-    fn maps_float6_types() {
-        assert_eq!(
-            ElementType::from(Native::ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT6E2M3),
-            ElementType::Float6E2M3
-        );
-        assert_eq!(
-            ElementType::from(Native::ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT6E3M2),
-            ElementType::Float6E3M2
-        );
-    }
-}
-
 /// A model tensor dimension.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Dimension {
@@ -618,5 +600,23 @@ impl EnvironmentBuilder {
                 env: env as usize,
             }),
         })
+    }
+}
+
+#[cfg(test)]
+mod element_type_tests {
+    use super::ElementType;
+    use onyxrt_sys::ONNXTensorElementDataType as Native;
+
+    #[test]
+    fn maps_float6_types() {
+        assert_eq!(
+            ElementType::from(Native::ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT6E2M3),
+            ElementType::Float6E2M3
+        );
+        assert_eq!(
+            ElementType::from(Native::ONNX_TENSOR_ELEMENT_DATA_TYPE_FLOAT6E3M2),
+            ElementType::Float6E3M2
+        );
     }
 }
