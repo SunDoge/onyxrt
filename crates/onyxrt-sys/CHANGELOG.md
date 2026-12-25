@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/SunDoge/onyxrt/compare/onyxrt-sys-v0.5.0...onyxrt-sys-v0.5.1) - 2026-12-25
+
+### Other
+
+- manage ONNX Runtime headers and shared libraries with anvix
+
 ## [0.5.0](https://github.com/SunDoge/onyxrt/compare/onyxrt-sys-v0.4.0...onyxrt-sys-v0.5.0) - 2026-11-18
 
 ### Added
