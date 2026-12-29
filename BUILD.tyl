@@ -1,0 +1,59 @@
+fn ort_sdk(ctx: BuildContext, platform: str, digest: str) -> Vec<Rule> {
+    let version = "1.32.0";
+    let prefix = "onnxruntime-" + platform + "-" + version;
+    let windows = ctx.target_os == "windows";
+    let package_name = prefix + if windows { ".zip" } else { ".tgz" };
+    let download_file = http_file("onnxruntime.source-0", package_name, .{
+        urls: ["https://github.com/microsoft/onnxruntime/releases/download/v" + version + "/" + package_name],
+        checksum: .Sha256(digest),
+    });
+    let runtime = native_sdk("onnxruntime", .{
+        version,
+        layers: [.{
+            archive: download_file.artifact,
+            format: if windows { LayerFormat::Zip } else { LayerFormat::TarGz },
+        }],
+        strip_prefix: .Some(prefix),
+    });
+    let lib_path = if windows {
+        "lib/onnxruntime.dll"
+    } else if ctx.target_os == "macos" {
+        "lib/libonnxruntime." + version + ".dylib"
+    } else {
+        "lib/libonnxruntime.so." + version
+    };
+    let dylib = sdk_file("ort-dylib", runtime.artifact, lib_path);
+    [download_file.rule, runtime.rule, dylib.rule]
+}
+
+struct Package {
+    platform: str,
+    digest: str,
+}
+
+pub fn build(ctx: BuildContext) -> Vec<Rule> {
+    let packages = Map<str, Package>()
+        .put("x86_64-unknown-linux-gnu", Package {
+            platform: "linux-x64",
+            digest: "bb169b7e374731730d2ae406fb39de7be4b315f413a9132efe896261c31bb503",
+        })
+        .put("aarch64-unknown-linux-gnu", Package {
+            platform: "linux-aarch64",
+            digest: "81a46251dd90da4122f4b9ceb4433f836fbc79ee1eddffca7c09033af81a1939",
+        })
+        .put("aarch64-apple-darwin", Package {
+            platform: "osx-arm64",
+            digest: "8ddca23f532b9d4fbb279ba9b08dab6c0ac94fdc9aec2eb44a1db7049216c043",
+        })
+        .put("x86_64-pc-windows-msvc", Package {
+            platform: "win-x64",
+            digest: "aaa1d04fcf86bd31e84b90bc0cbde80e632bd0720dcc5d8ba05c4fe45c09d127",
+        })
+        .put("aarch64-pc-windows-msvc", Package {
+            platform: "win-arm64",
+            digest: "5eacf4eb3bee0cc99e280ddef563c90c561de61b1e08809fe648922326e3ce50",
+        });
+    if !packages.contains_key(ctx.target) { return Vec<Rule>(); }
+    let pkg = packages[ctx.target];
+    ort_sdk(ctx, pkg.platform, pkg.digest)
+}
